@@ -2,7 +2,7 @@
 
 import argparse
 
-from .analysis import dataset_summary, emissions_by_class
+from .analysis import dataset_summary, emissions_by_class, missing_values_summary
 from .data import load_data
 from .modeling import train_and_evaluate
 
@@ -15,6 +15,8 @@ def main() -> None:
     frame = load_data(args.data)
     summary = dataset_summary(frame)
     print(f"Rows: {summary['rows']:,} | Columns: {summary['columns']}")
+    print("\nMissing values by column:")
+    print(missing_values_summary(frame).to_string())
     print("Emissions (g/km): mean {mean_emissions:.1f}, median {median_emissions:.1f}, "
           "range {min_emissions:.0f}–{max_emissions:.0f}".format(**summary))
     print("\nLowest mean emissions by vehicle class:")

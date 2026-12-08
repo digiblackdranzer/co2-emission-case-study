@@ -34,11 +34,11 @@ python -m co2_case_study.cli --data CO2_Emissions.csv
 pytest
 ```
 
-The command prints a compact dataset overview, class summaries, and held-out regression metrics. The model predicts `CO2 Emissions(g/km)` from engine size, cylinder count, vehicle class, transmission, fuel type, and combined fuel consumption. It uses a fixed random seed and a train/test split, with categorical variables encoded in a scikit-learn pipeline.
+The command prints a compact dataset overview, missing-value counts by column, class summaries, and held-out regression metrics. The linear regression model predicts `CO2 Emissions(g/km)` from engine size, cylinder count, vehicle class, transmission, fuel type, and combined fuel consumption. Numeric features are standardized and categorical features are one-hot encoded in a scikit-learn pipeline. Preprocessing is fitted on the training split only.
 
 ## Method and interpretation
 
-The source file is validated for required columns, numeric fields, missing values, and nonnegative emissions. Descriptive summaries report central tendency and group means. A one-hot encoded random forest regression model gives a practical nonlinear baseline; test-set MAE and R² are reported so prediction quality is evaluated on held-out rows. Results depend on this dataset's rating values and feature selection and should not be interpreted causally.
+The source file is validated for required columns, numeric fields, missing values, and nonnegative emissions. The CLI reports missing-value counts and percentages by column; invalid input errors identify which required columns contain missing values. Descriptive summaries report central tendency and group means. A standardized linear regression model provides an interpretable linear baseline; test-set MAE and R² are reported so prediction quality is evaluated on held-out rows. Results depend on this dataset's rating values and feature selection and should not be interpreted causally.
 
 ## Data and attribution
 

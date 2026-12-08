@@ -1,11 +1,11 @@
 """A reproducible held-out regression baseline."""
 
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from .data import TARGET
 
@@ -22,15 +22,17 @@ def train_and_evaluate(frame, random_state: int = 42) -> dict[str, float]:
     x_train, x_test, y_train, y_test = train_test_split(
         features, target, test_size=0.2, random_state=random_state
     )
-    transform = ColumnTransformer([
-        ("categorical", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL_FEATURES),
-        ("numeric", "passthrough", NUMERIC_FEATURES),
-    ])
-    model = make_pipeline(
-        transform,
-        RandomForestRegressor(n_estimators=250, min_samples_leaf=2,
-                              random_state=random_state, n_jobs=-1),
+    transform = ColumnTransformer(
+        [
+            ("numeric", StandardScaler(), NUMERIC_FEATURES),
+            (
+                "categorical",
+                OneHotEncoder(handle_unknown="ignore"),
+                CATEGORICAL_FEATURES,
+            ),
+        ]
     )
+    model = make_pipeline(transform, LinearRegression())
     model.fit(x_train, y_train)
     predictions = model.predict(x_test)
     return {

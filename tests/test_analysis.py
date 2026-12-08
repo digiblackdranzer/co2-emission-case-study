@@ -1,6 +1,10 @@
 import pandas as pd
 
-from co2_case_study.analysis import dataset_summary, emissions_by_class
+from co2_case_study.analysis import (
+    dataset_summary,
+    emissions_by_class,
+    missing_values_summary,
+)
 from co2_case_study.data import TARGET
 
 
@@ -27,3 +31,14 @@ def test_class_summary_sorts_and_filters_by_sample_count():
     assert list(result.index) == ["COMPACT"]
     assert result.loc["COMPACT", "mean"] == 200
     assert result.loc["COMPACT", "count"] == 2
+
+
+def test_missing_values_summary_reports_counts_and_percentages():
+    frame = sample_frame()
+    frame.loc[1, "Make"] = None
+
+    result = missing_values_summary(frame)
+
+    assert result.loc["Make", "missing_count"] == 1
+    assert abs(result.loc["Make", "missing_percent"] - 100 / 3) < 1e-10
+    assert result["missing_count"].sum() == 1
